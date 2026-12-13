@@ -1,30 +1,47 @@
-THERMOSTAT HY02B05 TYUA PROTOCOL - VERSION 1
-ESPHOME, HOMEASSISTANT.
-ESP - tywe3s
-The code "esphome - tyua" is taken as a basis.
-The reason for not using the standard "esphome - thuya" is that there are, 
-albeit minor differences between version 1 and version 3 that did not allow to achieve the result I wanted achievable,
- but I won’t write it separately. Maybe this is not necessary was to do, but I did not see another.
-Because no programming experience sorry, in the code description. The code is working, 
-works on 6 devices. Code improvements are inevitable and will be.
+# THERMOSTAT HY02B05 — Tuya Protocol v1 (ESPHome / Home Assistant)
 
-1. Connect the ESP to the programmer.
-https://user-images.githubusercontent.com/78846075/110201355-ee02fc80-7e62-11eb-8dd9-dc11fa137f9d.jpg
-https://user-images.githubusercontent.com/38895319/110212277-a1222480-7e68-11eb-8bc7-c662ae2fbc5b.jpeg
-https://github.com/arendst/Tasmota/discussions/10513#discussioncomment-5826315
-ESP can not be unsoldered. Throw a jumper between the "reset" and "GND" connector "JP 1", 
-connect the ESP and you can write.
-Copy the original firmware, it is advisable to use esptool.
+Custom ESPHome component and configuration for the **HY02B05** thermostat (based on the **TYWE3S** / ESP8266 module) operating on **Tuya MCU Protocol v1**.
 
-2. Copy folders thermostats-tuya.h, thermostat-hall.yaml, 
-device-thermostat-HY02B05.yaml to homeassistant /config/esphome/
+### Why a custom component?
+Standard ESPHome `tuya` components are designed for Tuya Protocol v3 (and v2), which has slight differences from **Protocol v1** that prevent full control over this thermostat. This custom implementation is based on the `esphome-tuya` architecture, adapted specifically for Protocol v1, and exposes the complete functionality of the device.
 
-3. Run the ESPhome add-on and create a new file
-on the ESP 8266, transfer the encryption key, passport, name instead of "hall" from the newly created file to the 
-thermostat-hall.yaml file (rename "hall" to your name).
+> *Note: This project was created without formal programming experience, so the code structure is kept practical and straightforward. It is tested and running reliably on 6 thermostats.*
 
-4. Compile and write to ESP. Turn off the programmer.. Turn on the device. In the router, we find the device, 
-IP address and write it down in thermostat-hall.yaml (for updates).In the thermostat-lovlace.yaml 
-file for the visualization panel, rename "hall" to your name.
+---
 
-5 etc. everything is standard.
+### Repository Structure
+* `components/my_components/tuya_uart/thermostats/tuya/` — custom C++ component files for Tuya Protocol v1.
+* `device/` — device-specific configuration files.
+* `thermostat-electric-heating.yaml` — main ESPHome device configuration file.
+* `lovelace_thermostat.yaml` — complete Home Assistant Lovelace dashboard card configuration.
+* `secrets.yaml` — example secrets file (Wi-Fi credentials, API keys, etc.).
+* `foto/` — hardware photos and flashing pinout references.
+
+---
+
+### Installation & Flashing Guide
+
+1. **Connect the ESP (TYWE3S) to your USB-UART programmer:**
+   * You do not need to unsolder the ESP module from the board.
+   * Place a jumper between `RESET` and `GND` on connector `JP1` (see reference photos in the `foto/` folder) to keep the MCU in reset while flashing.
+   * *Recommended:* Back up the original factory firmware first using `esptool`.
+
+2. **Copy project files to Home Assistant:**
+   * Copy the `components/` folder, `device/` folder, `thermostat-electric-heating.yaml`, and `secrets.yaml` to your `/config/esphome/` directory.
+
+3. **Configure device credentials:**
+   * Open the ESPHome add-on in Home Assistant and create a new ESP8266 device (or copy the generated API encryption key and OTA password into your configuration).
+   * Replace the default device name (`"hall"`) with your own thermostat name in `thermostat-electric-heating.yaml` and the files inside `device/`.
+
+4. **Compile and flash:**
+   * Compile the firmware in ESPHome and flash it to the TYWE3S module.
+   * Disconnect the programmer, remove the `RESET–GND` jumper, and power on the thermostat.
+   * Find the thermostat's IP address in your router settings and add it to the YAML config (under `wifi: manual_ip:` or `use_address:`) for future wireless OTA updates.
+
+---
+
+### Lovelace Dashboard (`lovelace_thermostat.yaml`)
+
+The included `lovelace_thermostat.yaml` file contains a complete dashboard configuration that supports the **full functionality of the thermostat**, utilizing **all entities** exposed by this custom firmware. 
+
+To use it, copy the YAML into a new manual card in Home Assistant and replace `"hall"` with your thermostat's device name.
