@@ -59,15 +59,6 @@ substitutions:
   installation_area: "Home - "
   reload_config: "climate.home_thermostat" # Replace with your actual climate entity_id
 
-external_components:
-  - source:
-      type: git
-      url: https://github.com/SergyiSviderskii/THERMOSTAT-HY02B05-TYUA-PROTOCOL---VERSION-1-ESPHOME-HOMEASSISTANT
-      ref: main
-      path: components/my_components/tuya_uart/thermostats
-    components: [ tuya ]
-    refresh: 1d
-
 packages:
   thermostat_base:
     url: https://github.com/SergyiSviderskii/THERMOSTAT-HY02B05-TYUA-PROTOCOL---VERSION-1-ESPHOME-HOMEASSISTANT
