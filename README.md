@@ -45,3 +45,36 @@ Standard ESPHome `tuya` components are designed for Tuya Protocol v3 (and v2), w
 The included `lovelace_thermostat.yaml` file contains a complete dashboard configuration that supports the **full functionality of the thermostat**, utilizing **all entities** exposed by this custom firmware. 
 
 To use it, copy the YAML into a new manual card in Home Assistant and replace `"hall"` with your thermostat's device name.
+
+
+### Alternative: Remote Installation via GitHub Packages (No Manual File Copying)
+
+Instead of manually copying folders to `/config/esphome/`, you can pull the configuration and custom component directly from this GitHub repository. 
+
+Create a new device in ESPHome, make sure all required keys from `secrets.yaml` are added to your local `/config/esphome/secrets.yaml`, and paste the following configuration:
+
+```yaml
+substitutions:
+  hostname: "thermostat-electric-heating"
+  installation_area: "Home - "
+  reload_config: "climate.home_thermostat" # Replace with your actual climate entity_id
+
+external_components:
+  - source:
+      type: git
+      url: https://github.com/SergyiSviderskii/THERMOSTAT-HY02B05-TYUA-PROTOCOL---VERSION-1-ESPHOME-HOMEASSISTANT
+      ref: main
+      path: components/my_components/tuya_uart/thermostats
+    components: [ tuya ]
+    refresh: 1d
+
+packages:
+  thermostat_base:
+    url: https://github.com/SergyiSviderskii/THERMOSTAT-HY02B05-TYUA-PROTOCOL---VERSION-1-ESPHOME-HOMEASSISTANT
+    ref: main
+    files:
+      - device/thermostats/general.yaml
+      - device/common/function/thermostats/hy02b05_version_1.yaml
+    refresh: 1d # Use 'never' to lock the version, or '1d' to check for updates daily
+```
+
