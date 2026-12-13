@@ -3,9 +3,8 @@ substitutions:
   hostname: "thermostat-electric-heating"   
   #key_api: ""  
   password_ota: "" 
-  esphome_service: "switch_heater_house_b"
-  reload_config: "climate.dom_termostat"
   installation_area: "дом - "
+  reload_config: "climate.dom_..._termostat"  # Name of an object in Home Assistant
   
 
 packages:
