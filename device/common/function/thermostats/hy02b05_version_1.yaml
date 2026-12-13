@@ -5,16 +5,8 @@ substitutions:
   reboot_timeout: 15min 
   logger_baud_rate: 0 
 
-
-packages:
-  - !include ../../../common/esp8266/sensor_vcc_esp.yaml
-  - !include ../../../common/esp8266/board.yaml 
-  
   
 esphome:
-  name: $hostname
-  friendly_name: $friendly_name   
-  area: $installation_area  
   on_boot:
     priority: 600
     then:
@@ -66,7 +58,7 @@ tuya:
       then:
         - if:     
             condition: 
-              switch.is_off: setting_points 
+              - switch.is_off: setting_points 
             then: 
               - if:     
                   condition:              
@@ -78,7 +70,7 @@ tuya:
       then:
         - if:     
             condition:  
-              switch.is_off: setting_points
+              - switch.is_off: setting_points
             then: 
               - if:     
                   condition:              
@@ -100,10 +92,9 @@ tuya:
       then: 
         - if:     
             condition: 
-              - and:
-                  - switch.is_on: work_points  
-                  - switch.is_on: save 
-                  - switch.is_on: cansel
+              - switch.is_on: work_points  
+              - switch.is_on: save 
+              - switch.is_on: cancel
             then:
               - lambda: 'id(thermostat_component).get_datapoint_addition (119, false);'
     - sensor_datapoint: 120
@@ -111,10 +102,9 @@ tuya:
       then: 
         - if:     
             condition:   
-              - and:
-                  - switch.is_on: work_points  
-                  - switch.is_on: save 
-                  - switch.is_on: cansel
+              - switch.is_on: work_points  
+              - switch.is_on: save 
+              - switch.is_on: cancel
             then:
               - lambda: 'id(thermostat_component).get_datapoint_addition (120, true);'   
     - sensor_datapoint: 121
@@ -122,10 +112,9 @@ tuya:
       then: 
         - if:     
             condition:   
-              - and:
-                  - switch.is_on: week_points  
-                  - switch.is_on: save  
-                  - switch.is_on: cansel
+              - switch.is_on: week_points  
+              - switch.is_on: save  
+              - switch.is_on: cancel
             then:
               - lambda: 'id(thermostat_component).get_datapoint_addition (121, false);'   
     - sensor_datapoint: 122
@@ -133,28 +122,27 @@ tuya:
       then: 
         - if:     
             condition:   
-              - and:
-                  - switch.is_on: week_points  
-                  - switch.is_on: save   
-                  - switch.is_on: cansel                
+              - switch.is_on: week_points  
+              - switch.is_on: save   
+              - switch.is_on: cancel                
             then:
               - lambda: 'id(thermostat_component).get_datapoint_addition (122, true);'   
         - switch.turn_off: save        
-        - switch.turn_off: cansel
+        - switch.turn_off: cancel
  
 # configuration overload             
 script:
   - id: script_switch_off
-    mode: queued
+    mode: restart
     then:
       - delay: 100ms  
       - if:     
           condition:
             - or:
-                - switch.is_on: lock_datapoint            
+                - switch.is_off: switch_power
                 - and:
-                    - switch.is_off: switch_power
-                    - switch.is_off: lock_datapoint
+                    - switch.is_on: switch_power            
+                    - switch.is_on: lock_datapoint
           then: 
             - if:     
                 condition:  
@@ -178,9 +166,9 @@ script:
           then: 
             - if:     
                 condition:  
-                  - switch.is_on: cansel
+                  - switch.is_on: cancel
                 then:  
-                  - switch.turn_off: cansel          
+                  - switch.turn_off: cancel          
             - if:     
                 condition:  
                   - switch.is_on: work_points 
@@ -220,9 +208,8 @@ script:
                               
             - if:     
                 condition: 
-                  - and:
-                      - switch.is_off: save
-                      - switch.is_off: cansel
+                  - switch.is_off: save
+                  - switch.is_off: cancel
                 then:                              
                   - if:     
                       condition: 
@@ -230,22 +217,19 @@ script:
                       then:  
                         - if:     
                             condition:  
-                              - or:
-                                  - lambda: |-  
-                                      return !(id(thermostat_component).datapoint_id_1.has_value() && id(thermostat_component).datapoint_id_2.has_value() && \
-                                               id(thermostat_component).datapoint_id_1->id == 119 && id(thermostat_component).datapoint_id_2->id == 120); 
+                              - lambda: |-  
+                                  return !(id(thermostat_component).datapoint_id_1.has_value() && id(thermostat_component).datapoint_id_2.has_value() && \
+                                           id(thermostat_component).datapoint_id_1->id == 119 && id(thermostat_component).datapoint_id_2->id == 120); 
                             then:
                               - lambda: |- 
                                   id(thermostat_component).get_datapoint_addition (119, false);
                                   id(thermostat_component).get_datapoint_addition (120, true);
                   - if:     
                       condition: 
-                        - and:
-                            - switch.is_on: week_points  
+                        - switch.is_on: week_points  
                       then: 
                         - if:     
                             condition: 
-                              - or:
                                   - lambda: |-  
                                       return !(id(thermostat_component).datapoint_id_1.has_value() && id(thermostat_component).datapoint_id_2.has_value() && \
                                                id(thermostat_component).datapoint_id_1->id == 121 && id(thermostat_component).datapoint_id_2->id == 122); 
@@ -255,9 +239,8 @@ script:
                                   id(thermostat_component).get_datapoint_addition (122, true);
                   - if:     
                       condition: 
-                        - and:
-                            - lambda: |-  
-                                return id(thermostat_component).datapoint_id_1.has_value() && id(thermostat_component).datapoint_id_2.has_value(); 
+                        - lambda: |-  
+                            return id(thermostat_component).datapoint_id_1.has_value() && id(thermostat_component).datapoint_id_2.has_value(); 
                       then: 
                         - lambda: |-  
                             float i = (id(thermostat_component).datapoint_id_1->value_raw[0] & 0x7F) * 60 + (id(thermostat_component).datapoint_id_1->value_raw[1] & 0x7F);
@@ -304,22 +287,21 @@ script:
                             id(number_temperature_6).publish_state(id(thermostat_component).datapoint_id_2->value_raw[8] & 0x7F);  
       - if:     
           condition: 
-            and:
-              - switch.is_off: work_points  
-              - switch.is_off: week_points    
+            - switch.is_off: work_points  
+            - switch.is_off: week_points    
           then: 
             - if:     
                 condition:  
-                  - switch.is_on: cansel
+                  - switch.is_on: cancel
                 then:  
-                  - switch.turn_off: cansel 
+                  - switch.turn_off: cancel 
       - if:     
           condition: 
             - switch.is_on: save  
           then: 
             - if:     
                 condition:  
-                  - switch.is_off: cansel
+                  - switch.is_off: cancel
                 then:  
                   - switch.turn_off: save  
                 else:          
@@ -330,16 +312,15 @@ script:
     then: 
       - if:     
           condition:
-            - and:
-                - switch.is_on: switch_power
-                - switch.is_off: lock_datapoint
-                - or:
-                    - and:
-                        - switch.is_off: work_points  
-                        - switch.is_on: week_points  
-                    - and:
-                        - switch.is_on: work_points  
-                        - switch.is_off: week_points                              
+            - switch.is_on: switch_power
+            - switch.is_off: lock_datapoint
+            - or:
+                - and:
+                    - switch.is_off: work_points  
+                    - switch.is_on: week_points  
+                - and:
+                    - switch.is_on: work_points  
+                    - switch.is_off: week_points                              
           then: 
             - script.execute: script_lock_on 
             - lambda: |-
@@ -523,11 +504,11 @@ script:
                                    
                 if ((value_points != id(thermostat_component).datapoint_id_1->value_raw) || \
                     (value_points_1 != id(thermostat_component).datapoint_id_2->value_raw)) {
-                  if (!id(cansel).state)
-                    id(cansel).turn_on();
+                  if (!id(cancel).state)
+                    id(cancel).turn_on();
                 } else {
-                  if (id(cansel).state)
-                    id(cansel).turn_off();                
+                  if (id(cancel).state)
+                    id(cancel).turn_off();                
                 }
                 if(id(save).state) {   
                   id(thermostat_component).set_raw_datapoint_value(id(thermostat_component).datapoint_id_1->id, value_points);
@@ -564,10 +545,10 @@ script:
       - delay: 10000ms     
       - lambda: |-
           auto index = id(options_mode).active_index();
-          if (index.has_value() && id(my_global_mode) != index.value() && (index.value() != 3 || index.value() != 4) && (tuya::TuyaInitState::INIT_DONE == id(thermostat_component).get_init_state())) {
+          if (index.has_value() && id(my_global_mode) != index.value() && index.value() != 3 && index.value() != 4 && (tuya::TuyaInitState::INIT_DONE == id(thermostat_component).get_init_state())) {
             id(my_global_mode) = index.value();
-          }       
-            
+          }  
+          
                   
 climate:
   - platform: "tuya"
@@ -629,6 +610,7 @@ switch:
     id: switch_power
     icon: mdi:power-standby  
     switch_datapoint: 1
+    restore_mode: ALWAYS_OFF
     on_turn_on:  
       then:
         - script.execute: script_switch_off     
@@ -638,6 +620,7 @@ switch:
     id: lock_datapoint
     icon: mdi:lock  
     switch_datapoint: 6
+    restore_mode: ALWAYS_OFF
     on_turn_on:  
       then:
         - script.execute: script_switch_off  
@@ -649,17 +632,20 @@ switch:
     name: "Low Protection"
     icon: mdi:radiator  
     switch_datapoint: 106  
+    restore_mode: ALWAYS_OFF
 
   - platform: "tuya"      
     name: "High Protection"
     icon: mdi:radiator-off     
     switch_datapoint: 107
+    restore_mode: ALWAYS_OFF
     
   - platform: template        
     name: "Setting " 
     id: setting
     icon: mdi:cog-sync 
     optimistic: true 
+    restore_mode: ALWAYS_OFF
     on_turn_on:  
       then:
         - script.execute: script_switch_off    
@@ -672,6 +658,7 @@ switch:
     id: setting_points 
     icon: mdi:timer-cog  
     optimistic: true 
+    restore_mode: ALWAYS_OFF
     on_turn_on:  
       then:
         - script.execute: script_switch_off    
@@ -683,7 +670,8 @@ switch:
     name: "Work Points" 
     id: work_points 
     icon: mdi:calendar-week
-    optimistic: true  
+    optimistic: true
+    restore_mode: ALWAYS_OFF
     on_turn_on:  
       then:
         - lambda: 'id(flag_work_week).publish_state(false);'
@@ -694,6 +682,7 @@ switch:
     id: week_points 
     icon: mdi:calendar-weekend   
     optimistic: true
+    restore_mode: ALWAYS_OFF
     on_turn_on:  
       then:
         - lambda: 'id(flag_work_week).publish_state(true);'
@@ -704,15 +693,17 @@ switch:
     id: save     
     icon: mdi:tray-arrow-up 
     optimistic: true
+    restore_mode: ALWAYS_OFF
     on_turn_on:  
       then:
         - script.execute: script_switch_off 
     
   - platform: template        
-    name: "Cansel"
-    id: cansel
+    name: "cancel"
+    id: cancel
     icon: mdi:tray-remove 
     optimistic: true 
+    restore_mode: ALWAYS_OFF
     on_turn_on:  
       then:
         - script.execute: script_switch_off     
@@ -724,62 +715,65 @@ switch:
 binary_sensor: 
   - platform: template 
     id: flag_work_week
+    
+# These two components are used in the Smart-Heater-ASUTP.
+# See this repository: https://github.com/SergyiSviderskii/Smart-Heater-ASUTP    
 
-  - platform: "tuya"
-    id: binary_sensor_heater     
-    sensor_datapoint: 102
-    on_state:              
-      then:  
-        - homeassistant.service:
-            service: esphome.${esphome_service}_heater_idle
-            data_template:
-              my_heater_idle: !lambda "return x ? \"true\" : \"false\";"    
+#   - platform: "tuya"
+#     id: binary_sensor_heater     
+#     sensor_datapoint: 102
+#     on_state:              
+#       then:  
+#         - homeassistant.service:
+#             service: esphome.${esphome_service}_heater_idle
+#             data_template:
+#               my_heater_idle: !lambda "return x ? \"true\" : \"false\";"    
 
-  - platform: template
-    id: thermostat_connected_heatet
-    lambda: |-
-      // 1. ЖЕЛЕЗОБЕТОННАЯ ЗАЩИТА: от NAN при старте (включая бинарный датчик)
-      if (std::isnan(id(my_climate).target_temperature)) return {};
-      if (std::isnan(id(my_climate).current_temperature)) return {};
-      if (std::isnan(id(working_hysteresis).state)) return {};
-      if (std::isnan(id(binary_sensor_heater).state)) return {};
-      if (std::isnan(id(switch_power).state) || !id(switch_power).state) return {};
+#   - platform: template
+#     id: thermostat_connected_heatet
+#     lambda: |-
+#       // 1. ЖЕЛЕЗОБЕТОННАЯ ЗАЩИТА: от NAN при старте (включая бинарный датчик)
+#       if (std::isnan(id(my_climate).target_temperature)) return {};
+#       if (std::isnan(id(my_climate).current_temperature)) return {};
+#       if (std::isnan(id(working_hysteresis).state)) return {};
+#       if (std::isnan(id(binary_sensor_heater).state)) return {};
+#       if (std::isnan(id(switch_power).state) || !id(switch_power).state) return {};
 
 
-      // Получаем чистые значения температур
-      float target = id(my_climate).target_temperature;
-      float current = id(my_climate).current_temperature;
+#       // Получаем чистые значения температур
+#       float target = id(my_climate).target_temperature;
+#       float current = id(my_climate).current_temperature;
       
-      // Проверка шага гистерезиса
-      if (id(working_hysteresis).state == 0.5f) {
-        target = target + 0.1f;
-      }
+#       // Проверка шага гистерезиса
+#       if (id(working_hysteresis).state == 0.5f) {
+#         target = target + 0.1f;
+#       }
 
-      // 2. ВАША ЛОГИКА АКТИВАЦИИ (Условия сна генератора):
-      // Используем проверенный id(binary_sensor_heater).state
-      if (id(binary_sensor_heater).state || (current >= target)) {
-        return false; 
-      }
+#       // 2. ВАША ЛОГИКА АКТИВАЦИИ (Условия сна генератора):
+#       // Используем проверенный id(binary_sensor_heater).state
+#       if (id(binary_sensor_heater).state || (current >= target)) {
+#         return false; 
+#       }
 
-      // 3. РАБОТА ТАЙМЕРА (Используем глобальный uint32_t для защиты от зависания через 4.5 часа)
-      uint32_t current_time = millis();
+#       // 3. РАБОТА ТАЙМЕРА (Используем глобальный uint32_t для защиты от зависания через 4.5 часа)
+#       uint32_t current_time = millis();
 
-      if (current_time - id(last_heartbeat_time) >= 1000) {
-        id(last_heartbeat_time) = current_time;
+#       if (current_time - id(last_heartbeat_time) >= 1000) {
+#         id(last_heartbeat_time) = current_time;
 
-        // Переворачиваем состояние бинарного датчика (генерируем импульс)
-        return !id(thermostat_connected_heatet).state;
-      }
+#         // Переворачиваем состояние бинарного датчика (генерируем импульс)
+#         return !id(thermostat_connected_heatet).state;
+#       }
       
-      // Явно удерживаем текущее состояние
-      return id(thermostat_connected_heatet).state; 
+#       // Явно удерживаем текущее состояние
+#       return id(thermostat_connected_heatet).state; 
 
-    on_state:              
-      then:  
-        - homeassistant.service:
-            service: esphome.${esphome_service}_connected 
-            data_template:
-              my_connected: !lambda "return x ? \"true\" : \"false\";"
+#     on_state:              
+#       then:  
+#         - homeassistant.service:
+#             service: esphome.${esphome_service}_connected 
+#             data_template:
+#               my_connected: !lambda "return x ? \"true\" : \"false\";"
 
 select: 
   - platform: "tuya"
@@ -799,6 +793,7 @@ select:
     
   - platform: "tuya"
     name: "Options Control"
+    icon: mdi:source-branch
     enum_datapoint: 116
     options:
       0: "built-in"
@@ -808,6 +803,7 @@ select:
     
   - platform: "tuya"
     name: "Turn State"
+    icon: mdi:restart-alert
     enum_datapoint: 117
     options:
       0: "same state"
