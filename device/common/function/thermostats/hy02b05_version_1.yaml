@@ -37,14 +37,7 @@ globals:
     initial_value: '0'    
  
     
-# external_components:
-#   - source:
-#       type: local
-#       path: components/my_components/tuya_uart/thermostats
-#     refresh: 1d
-#     components: 
-#       - tuya
-
+# Option 1: Load custom component directly from GitHub (recommended, works out-of-the-box)
 external_components:
   - source:
       type: git
@@ -54,6 +47,16 @@ external_components:
     refresh: 1d
     components:
       - tuya
+
+# Option 2: Use local component folder (uncomment this and comment out Option 1 if modifying C++ code locally)
+# external_components:
+#   - source:
+#       type: local
+#       path: components/my_components/tuya_uart/thermostats
+#     refresh: 1d
+#     components: 
+#       - tuya
+
  
   
 tuya:
