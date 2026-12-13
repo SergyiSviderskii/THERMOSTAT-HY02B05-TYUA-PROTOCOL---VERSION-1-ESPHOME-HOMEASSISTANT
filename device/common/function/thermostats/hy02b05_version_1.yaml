@@ -37,12 +37,22 @@ globals:
     initial_value: '0'    
  
     
+# external_components:
+#   - source:
+#       type: local
+#       path: components/my_components/tuya_uart/thermostats
+#     refresh: 1d
+#     components: 
+#       - tuya
+
 external_components:
   - source:
-      type: local
+      type: git
+      url: https://github.com/SergyiSviderskii/THERMOSTAT-HY02B05-TYUA-PROTOCOL---VERSION-1-ESPHOME-HOMEASSISTANT
+      ref: main
       path: components/my_components/tuya_uart/thermostats
     refresh: 1d
-    components: 
+    components:
       - tuya
  
   
