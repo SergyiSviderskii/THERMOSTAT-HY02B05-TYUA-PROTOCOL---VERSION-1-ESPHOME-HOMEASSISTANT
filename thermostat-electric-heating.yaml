@@ -3,7 +3,7 @@ substitutions:
   hostname: "thermostat-electric-heating"   
   #key_api: ""  
   password_ota: "" 
-  installation_area: "дом - "
+  installation_area: "dom - "
   reload_config: "climate.dom_..._termostat"  # Name of an object in Home Assistant
   
 
