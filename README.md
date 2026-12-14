@@ -56,8 +56,8 @@ Create a new device in ESPHome, make sure all required keys from `secrets.yaml` 
 ```yaml
 substitutions:
   hostname: "thermostat-electric-heating"
-  installation_area: "dom - "
-  reload_config: "climate.dom_..._termostat" # Replace with your actual climate entity_id
+  installation_area: "dom"
+  reload_config: "climate.dom_termostat" # Replace with your actual climate entity_id
 
 packages:
   thermostat_base:
