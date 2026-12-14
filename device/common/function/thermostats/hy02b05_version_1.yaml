@@ -1,5 +1,5 @@
 substitutions:
-  friendly_name: "♨️ Термостат"
+  friendly_name: "♨️ Thermostat"
   esp8266_board: esp01_1m
   restore_from_flash: true
   reboot_timeout: 15min 
@@ -13,10 +13,10 @@ esphome:
       - lambda: 'id(thermostat_component).my_global_mode = id(my_global_mode);'
       - text_sensor.template.publish:
           id: point_bssid
-          state: "Нет данных"   
+          state: "No data"     
       - text_sensor.template.publish:
           id: bssid_point
-          state: "Нет данных"              
+          state: "No data"               
           
 
 uart:
@@ -30,7 +30,7 @@ globals:
     type: int
     restore_value: true   
     
-  # Добавляем глобальную переменную для правильного подсчета времени (замена float-сенсору)
+  # Adding a global variable for accurate time calculation (replacing a float sensor)
   - id: last_heartbeat_time
     type: uint32_t
     restore_value: no
@@ -729,7 +729,7 @@ binary_sensor:
   - platform: template 
     id: flag_work_week
     
-# These two components are used in the Smart-Heater-ASUTP.
+# These two components are used in Smart-Heater-ASUTP.
 # See this repository: https://github.com/SergyiSviderskii/Smart-Heater-ASUTP    
 
 #   - platform: "tuya"
@@ -745,7 +745,7 @@ binary_sensor:
 #   - platform: template
 #     id: thermostat_connected_heatet
 #     lambda: |-
-#       // 1. ЖЕЛЕЗОБЕТОННАЯ ЗАЩИТА: от NAN при старте (включая бинарный датчик)
+#       // 1. ROCK-SOLID PROTECTION: against NaN at startup (including binary sensor)
 #       if (std::isnan(id(my_climate).target_temperature)) return {};
 #       if (std::isnan(id(my_climate).current_temperature)) return {};
 #       if (std::isnan(id(working_hysteresis).state)) return {};
@@ -753,32 +753,32 @@ binary_sensor:
 #       if (std::isnan(id(switch_power).state) || !id(switch_power).state) return {};
 
 
-#       // Получаем чистые значения температур
+#       // Get clean temperature values
 #       float target = id(my_climate).target_temperature;
 #       float current = id(my_climate).current_temperature;
       
-#       // Проверка шага гистерезиса
+#       // Check hysteresis step
 #       if (id(working_hysteresis).state == 0.5f) {
 #         target = target + 0.1f;
 #       }
 
-#       // 2. ВАША ЛОГИКА АКТИВАЦИИ (Условия сна генератора):
-#       // Используем проверенный id(binary_sensor_heater).state
+#       // 2. ACTIVATION LOGIC (Pulse generator sleep conditions):
+#       // Use validated id(binary_sensor_heater).state
 #       if (id(binary_sensor_heater).state || (current >= target)) {
 #         return false; 
 #       }
 
-#       // 3. РАБОТА ТАЙМЕРА (Используем глобальный uint32_t для защиты от зависания через 4.5 часа)
+#       // 3. TIMER OPERATION (Use global uint32_t to prevent overflow/hang after ~49 days)
 #       uint32_t current_time = millis();
 
 #       if (current_time - id(last_heartbeat_time) >= 1000) {
 #         id(last_heartbeat_time) = current_time;
 
-#         // Переворачиваем состояние бинарного датчика (генерируем импульс)
+#         // Toggle binary sensor state (generate heartbeat pulse)
 #         return !id(thermostat_connected_heatet).state;
 #       }
       
-#       // Явно удерживаем текущее состояние
+#       // Explicitly hold the current state
 #       return id(thermostat_connected_heatet).state; 
 
 #     on_state:              
