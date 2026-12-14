@@ -4,7 +4,7 @@ esp8266:
   
 
 sensor:
-  # Внутренний датчик напряжения питания самого чипа ESP
+  # Internal supply voltage sensor of the ESP chip
   - platform: adc
     pin: VCC
     name: "ESP Voltage"
@@ -12,7 +12,7 @@ sensor:
     accuracy_decimals: 2
     update_interval: 10s
     filters:
-      # Небольшое усреднение, чтобы не ловить микросекундные шумы
+      # Slight averaging to filter out microsecond noise
       - sliding_window_moving_average:
           window_size: 5
           send_every: 1
