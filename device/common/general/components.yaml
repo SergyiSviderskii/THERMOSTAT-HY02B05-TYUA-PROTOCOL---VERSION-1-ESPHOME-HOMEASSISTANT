@@ -71,10 +71,10 @@ wifi:
 
 # web_server:
 #   port: 80
-#   version: 2    # Используем стабильную 2-ю версию интерфейса
-#   local: true   # Самое главное! Все скрипты зашиваются в память, 
-#                 # устройству не нужен интернет для работы страницы!  
-#   # Разрешаем браузеру подключаться к устройству из локальной сети:
+#   version: 2    # Use the stable v2 web interface
+#   local: true   # Crucial! All scripts are embedded in flash memory,
+#                 # so the device needs no internet access to serve the page!
+#   # Allow browser access to the device from the local network:
 #   allowed_origins:
 #     - "*"
 
@@ -101,12 +101,12 @@ api:
   on_client_disconnected:
     then:
       - lambda: |-
-          // 1. Считаем ошибку строго последовательно
+          // 1. Increment the error counter strictly sequentially
           id(wifi_error_counter) = id(wifi_error_counter) + 1;
           int current = id(wifi_error_counter);
           ESP_LOGW("api_watchdog", "API Disconnected! Consecutive drop count: %d/3", current);
           
-      # 2. Проверяем условие средствами YAML. Это защищает от различий в C++ коде чипов!
+      # 2. Check the condition using YAML to avoid C++ differences across chips
       - if:
           condition:
             lambda: 'return id(wifi_error_counter) >= 3;'
@@ -116,11 +116,10 @@ api:
                 id: wifi_error_counter
                 value: '0'
             
-            # Универсальный, пуленепробиваемый сброс сети для ESP32, ESP8266 и Tuya WR3:
+            # Universal, bulletproof network reset for ESP32, ESP8266, and Tuya WR3:
             - wifi.disable
             - delay: 3s
             - wifi.enable
-
 
 
  # Enable logging
@@ -130,7 +129,7 @@ logger:
   baud_rate: $logger_baud_rate  
 
 
-# ЖЕЛЕЗНЫЙ КОНТРОЛЬ ПО ТАЙМЕРУ (Лочит глухое фантомное зависание в тишине)
+# ROCK-SOLID TIMER WATCHDOG (Catches silent phantom freezes)
 interval:
   - interval: 1min
     then:
@@ -153,7 +152,7 @@ interval:
                       id: wifi_error_counter
                       value: '0'
                   
-                  # Повторяем тот же безопасный перезапуск радиомодуля:
+                  # Repeat the same safe radio module restart:
                   - wifi.disable
                   - delay: 3s
                   - wifi.enable
@@ -165,11 +164,8 @@ interval:
 script:
   - id: service_ha
     parameters:
-      # Изменили std::string на обычный string 
       message_data: string
       title_data: string    
-    #   message_data: std::string
-    #   title_data: std::string
     then:
       - homeassistant.service:           
           service: script.notify_message
@@ -227,7 +223,7 @@ text_sensor:
           - if:
               condition: 
                 - lambda: |-
-                    return x != "" && x != "Нет данных"; 
+                    return x != "" && x != "No data"; 
               then:
                 - text_sensor.template.publish:
                     id: point_bssid
@@ -242,4 +238,5 @@ text_sensor:
                       if (strcasecmp(x.c_str(), "${bssid_10}") == 0) return "${wifi_bssid_10_}";
                       if (strcasecmp(x.c_str(), "${bssid_11}") == 0) return "${wifi_bssid_11_}";
                       
-                      return "Неизвестная точка";
+                      return "Unknown AP";
+
