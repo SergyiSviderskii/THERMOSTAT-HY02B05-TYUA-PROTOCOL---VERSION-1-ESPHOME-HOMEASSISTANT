@@ -1,6 +1,6 @@
 wifi:
   min_auth_mode: WPA2
-  reboot_timeout: $reboot_timeout # Если сети нет через это время, плата перезагрузится для профилактики
-  fast_connect: false   # СТРОГО FALSE! Это заставит плату всегда выбирать НАИЛУЧШИЙ сигнал (RSSI)
+  reboot_timeout: $reboot_timeout    # If no network is found after this time, the board will reboot as a precaution
+  fast_connect: false                # STRICTLY FALSE! Forces the board to always select the STRONGEST signal (RSSI)
   power_save_mode: NONE
   #use_address: 192.168.x.xxx
