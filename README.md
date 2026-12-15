@@ -56,6 +56,8 @@ Create a new device in ESPHome, make sure all required keys from `secrets.yaml` 
 # HY02B05 TYUA (tywe3s)) PROTOCOL VERSION 1
 substitutions:
   hostname: "thermostat-electric-heating"
+  #key_api: ""  
+  password_ota: "" 
   installation_area: "dom"
   # Replace with your actual climate entity_id
   #  This device name is required so that values  within the 
