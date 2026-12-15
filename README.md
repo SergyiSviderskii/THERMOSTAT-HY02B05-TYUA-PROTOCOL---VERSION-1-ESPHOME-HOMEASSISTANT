@@ -54,6 +54,7 @@ Instead of manually copying folders to `/config/esphome/`, you can pull the conf
 Create a new device in ESPHome, make sure all required keys from `secrets.yaml` are added to your local `/config/esphome/secrets.yaml`, and paste the following configuration:
 
 ```yaml
+# HY02B05 TYUA (tywe3s)) PROTOCOL VERSION 1
 substitutions:
   hostname: "thermostat-electric-heating"
   installation_area: "dom"
