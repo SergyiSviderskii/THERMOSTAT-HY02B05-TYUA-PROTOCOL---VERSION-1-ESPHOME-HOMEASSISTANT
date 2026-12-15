@@ -48,6 +48,7 @@ Standard ESPHome `tuya` components are designed for Tuya Protocol v3 (and v2), w
    * Compile the firmware in ESPHome and flash it to the TYWE3S module.
    * Disconnect the programmer, remove the `RESET–GND` jumper, and power on the thermostat.
 ---
+> **OTA Password Note:** To ensure over-the-air (OTA) updates work properly, note that the OTA password setting (`password_ota`) is enabled (uncommented) by default in the configuration file. If you prefer not to use it, simply comment it out. I keep this feature active as a useful carryover from earlier ESPHome versions—it provides an extra layer of safety to prevent accidentally flashing the wrong firmware when managing multiple identical devices in the same home.
 
 ### Lovelace Dashboard (`lovelace_thermostat.yaml`)
 
