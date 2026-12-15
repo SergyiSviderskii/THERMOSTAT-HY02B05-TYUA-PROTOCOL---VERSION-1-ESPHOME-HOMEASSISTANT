@@ -24,19 +24,28 @@ Standard ESPHome `tuya` components are designed for Tuya Protocol v3 (and v2), w
    * You do not need to unsolder the ESP module from the board.
    * Place a jumper between `RESET` and `GND` on connector `JP1` (see reference photos in the `foto/` folder) to keep the MCU in reset while flashing.
    * *Recommended:* Back up the original factory firmware first using `esptool`.
+   *     TYWE3S    ->  USB-UART (3.3V)
+   *     VCC (3.3V) ->  3V3
+   *     GND        ->  GND
+   *     TX (TXD0)  ->  RX
+   *      RX (RXD0)  ->  TX
+   *     GPIO0      ->  GND (close the circuit when power is applied, then open it after 2–3 seconds)
 
 2. **Copy project files to Home Assistant:**
    * Copy the `components/` folder, `device/` folder, `thermostat-electric-heating.yaml`, and `secrets.yaml` to your `/config/esphome/` directory.
 
 3. **Configure device credentials:**
    * Open the ESPHome add-on in Home Assistant and create a new ESP8266 device (or copy the generated API encryption key and OTA password into your configuration).
-   * Replace the default device name with your own thermostat name in `thermostat-electric-heating.yaml` and the files inside `device/`.
+   * You can also change the name "thermostat" itself along the way: device/common/function/thermostats/hy02b05_version_1.yaml
+   * But it is better to follow the new Home Assistant standard: device location, device name, and entity function.
+   * To do this, you simply need to change the device's location in the header file (installation_area: "....").
+   * All of this can be changed within Home Assistant, as the task of determining location falls under the jurisdiction of the Home System.
+   * I won’t go into detail about customization in Home Assistant, as that would be unnecessary.
 
 4. **Compile and flash:**
    * Compile the firmware in ESPHome and flash it to the TYWE3S module.
    * Disconnect the programmer, remove the `RESET–GND` jumper, and power on the thermostat.
    * Find the thermostat's IP address in your router settings and add it to the YAML config (under `wifi: manual_ip:` or `use_address:`) for future wireless OTA updates.
-
 ---
 
 ### Lovelace Dashboard (`lovelace_thermostat.yaml`)
