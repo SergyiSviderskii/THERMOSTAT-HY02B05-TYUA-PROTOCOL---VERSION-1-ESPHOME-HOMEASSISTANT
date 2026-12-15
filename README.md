@@ -36,6 +36,8 @@ Standard ESPHome `tuya` components are designed for Tuya Protocol v3 (and v2), w
 
 3. **Configure device credentials:**
    * Open the ESPHome add-on in Home Assistant and create a new ESP8266 device (or copy the generated API encryption key and OTA password into your configuration).
+   * The encryption setting is commented out in the configuration file, but the over-the-air ('password ota') firmware update setting is not. 
+   * If you do not want to use it, you must also comment out the OTA update option in the configuration file.
    * You can also change the name "thermostat" itself along the way: device/common/function/thermostats/hy02b05_version_1.yaml
    * But it is better to follow the new Home Assistant standard: device location, device name, and entity function.
    * To do this, you simply need to change the device's location in the header file (installation_area: "....").
@@ -45,7 +47,6 @@ Standard ESPHome `tuya` components are designed for Tuya Protocol v3 (and v2), w
 4. **Compile and flash:**
    * Compile the firmware in ESPHome and flash it to the TYWE3S module.
    * Disconnect the programmer, remove the `RESET–GND` jumper, and power on the thermostat.
-   * Find the thermostat's IP address in your router settings and add it to the YAML config (under `wifi: manual_ip:` or `use_address:`) for future wireless OTA updates.
 ---
 
 ### Lovelace Dashboard (`lovelace_thermostat.yaml`)
