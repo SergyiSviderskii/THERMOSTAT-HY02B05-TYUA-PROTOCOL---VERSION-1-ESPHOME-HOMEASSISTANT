@@ -11,11 +11,11 @@ Standard ESPHome `tuya` components are designed for Tuya Protocol v3 (and v2), w
 
 ### Repository Structure
 * `thermostat-electric-heating.yaml` — main ESPHome device configuration file.
-* `lovelace_thermostat.yaml` — complete Home Assistant Lovelace dashboard card configuration.
 * `secrets.yaml` — example secrets file (Wi-Fi credentials, API keys, etc.).
-* `components/my_components/tuya_uart/thermostats/tuya/` — custom C++ component files for Tuya Protocol v1.
-* `foto/` — hardware photos and flashing pinout references.
 * `device/` — device-specific configuration files.
+* `components/my_components/tuya_uart/thermostats/tuya/` — custom C++ component files for Tuya Protocol v1.
+* `lovelace_thermostat.yaml` — complete Home Assistant Lovelace dashboard card configuration.
+* `foto/` — hardware photos and flashing pinout references.
 ---
 
 ### Installation & Flashing Guide
