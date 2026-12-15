@@ -30,7 +30,7 @@ Standard ESPHome `tuya` components are designed for Tuya Protocol v3 (and v2), w
 
 3. **Configure device credentials:**
    * Open the ESPHome add-on in Home Assistant and create a new ESP8266 device (or copy the generated API encryption key and OTA password into your configuration).
-   * Replace the default device name (`"hall"`) with your own thermostat name in `thermostat-electric-heating.yaml` and the files inside `device/`.
+   * Replace the default device name with your own thermostat name in `thermostat-electric-heating.yaml` and the files inside `device/`.
 
 4. **Compile and flash:**
    * Compile the firmware in ESPHome and flash it to the TYWE3S module.
