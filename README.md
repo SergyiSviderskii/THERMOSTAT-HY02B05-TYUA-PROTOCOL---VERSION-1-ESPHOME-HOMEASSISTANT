@@ -57,11 +57,17 @@ Create a new device in ESPHome, make sure all required keys from `secrets.yaml` 
 substitutions:
   hostname: "thermostat-electric-heating"
   installation_area: "dom"
-  reload_config: "climate.dom_termostat" # Replace with your actual climate entity_id
+  # Replace with your actual climate entity_id
+  #  This device name is required so that values  within the 
+  #  Home System Lovelace interface can change without the 
+  #  interface itself needing to be reloaded. 
+  #  (In particular, this was done to record the maximum and 
+  #  minimum temperatures following a change.)
+  reload_config: "climate.dom_termostat" 
 
 packages:
   thermostat_base:
-    url: https://github.com/SergyiSviderskii/THERMOSTAT-HY02B05-TYUA-PROTOCOL---VERSION-1-ESPHOME-HOMEASSISTANT
+    url: https://github.com/SergyiSviderskii/THERMOSTAT-HY02B05-TYUA-PROTOCOL---VERSION-1-ESPHOME-HOMEASSISTANT.git
     ref: main
     files:
       - device/thermostats/general.yaml
