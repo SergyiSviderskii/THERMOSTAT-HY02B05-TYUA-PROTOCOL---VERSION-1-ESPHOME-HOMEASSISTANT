@@ -65,18 +65,22 @@ Create a new device in ESPHome, make sure all required keys from `secrets.yaml` 
 
 ```yaml
 # HY02B05 TYUA (tywe3s)) PROTOCOL VERSION 1
+
+# Simply omitting a value in the firmware’s "password_ota" (configuration/metadata) does not
+# eliminate the empty value—even empty quotation marks still act as a "passport" entry.
+# To get rid of it completely, you need to comment it out in the code itself.  
 substitutions:
-  hostname: "thermostat-electric-heating"
+  hostname: "thermostat-electric-heating"                       # device name 
   #key_api: ""  
-  password_ota: "" 
-  installation_area: "dom"
+  password_ota: ""                                              # set the device profile via an over-the-air (OTA) firmware update
+  installation_area: "dom -..."                                 # location zone
   # Replace with your actual climate entity_id
   #  This device name is required so that values  within the 
   #  Home System Lovelace interface can change without the 
   #  interface itself needing to be reloaded. 
   #  (In particular, this was done to record the maximum and 
   #  minimum temperatures following a change.)
-  reload_config: "climate.dom_termostat" 
+  reload_config: "climate.dom_termostat"                         # Replace with your actual climate entity_id
 
 packages:
   thermostat_base:
