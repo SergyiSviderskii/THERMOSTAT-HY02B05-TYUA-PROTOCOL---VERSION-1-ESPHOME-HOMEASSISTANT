@@ -80,7 +80,7 @@ substitutions:
 
 packages:
   thermostat_base:
-    url: https://github.com/SergyiSviderskii/THERMOSTAT-HY02B05-TYUA-PROTOCOL---VERSION-1-ESPHOME-HOMEASSISTANT.git
+    url: https://github.com/SergyiSviderskii/esphome-tuya-thermostats-hy02b05
     ref: main
     files:
       - device/thermostats/general.yaml
